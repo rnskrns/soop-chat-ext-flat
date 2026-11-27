@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "SOOP 채팅 모아보기",
+  "version": "0.2.0",
+  "description": "방송에 들어가지 않고도 스트리머를 추가해 SOOP 채팅만 볼 수 있습니다.",
+  "minimum_chrome_version": "116",
+  "action": {
+    "default_title": "SOOP 채팅",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "storage",
+    "declarativeNetRequest",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://live.sooplive.co.kr/*",
+    "https://live.sooplive.com/*",
+    "https://play.sooplive.co.kr/*",
+    "https://play.sooplive.com/*",
+    "https://chapi.sooplive.co.kr/*",
+    "https://liveimg.sooplive.co.kr/*",
+    "https://*.sooplive.com/*",
+    "https://*.sooplive.co.kr/*",
+    "wss://*.sooplive.co.kr/*",
+    "wss://*.sooplive.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://play.sooplive.co.kr/*",
+        "https://play.sooplive.com/*"
+      ],
+      "js": [
+        "relay.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

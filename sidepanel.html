@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOOP 채팅</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="top">
+    <div class="row">
+      <form id="addForm" autocomplete="off">
+        <input id="addInput" type="text" placeholder="닉네임 또는 ID로 스트리머 찾기" spellcheck="false" maxlength="30">
+        <button type="submit">추가</button>
+      </form>
+      <button id="topBtn" type="button" class="icon topbtn" aria-pressed="false" aria-label="항상 위" title="항상 위에 띄우기" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/>
+          <path d="M12 14v7"/>
+        </svg>
+      </button>
+      <button id="gearBtn" type="button" class="icon" aria-label="설정" aria-expanded="false" title="설정">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+    <div id="suggestMenu" class="recent" role="listbox" aria-label="스트리머 검색 결과" hidden></div>
+    <div id="addError" class="err" hidden></div>
+
+    <section id="settings" class="settings" hidden>
+      <div class="grp">
+        <h3>뱃지 표시</h3>
+        <label><input type="checkbox" id="setSub"> 구독 뱃지</label>
+        <label><input type="checkbox" id="setFan"> 팬클럽 뱃지 (F)</label>
+        <label><input type="checkbox" id="setVip"> 열혈 뱃지 (열)</label>
+      </div>
+      <div class="grp">
+        <h3>화면 테마</h3>
+        <label><input type="radio" name="theme" id="themeSystem" value="system"> 시스템 설정</label>
+        <label><input type="radio" name="theme" id="themeLight" value="light"> 라이트</label>
+        <label><input type="radio" name="theme" id="themeDark" value="dark"> 다크</label>
+      </div>
+      <div class="grp">
+        <h3>전체 탭 채팅 구분</h3>
+        <label><input type="radio" name="allmark" id="markAvatar" value="avatar"> 프로필 사진</label>
+        <label><input type="radio" name="allmark" id="markBar" value="bar"> 색상 막대</label>
+        <label><input type="radio" name="allmark" id="markTag" value="tag"> 이름 태그</label>
+      </div>
+    </section>
+    <nav id="tabs" class="tabs" aria-label="스트리머 목록"></nav>
+  </header>
+
+
+  <div id="notices" class="notices" hidden></div>
+  <main id="chat" class="chat" aria-live="polite"></main>
+  <div id="empty" class="empty">
+    SOOP 방송을 보고 있으면 이 패널에 채팅이 자동으로 표시됩니다.<br>
+    위 입력창에 스트리머 ID를 추가하면, 방송 중일 때 채팅만 불러옵니다.
+  </div>
+
+  <form id="sendForm" class="send" autocomplete="off" hidden>
+    <div id="sendMsg" class="send-msg" hidden></div>
+    <div class="send-row">
+      <select id="sendTarget" aria-label="보낼 스트리머" hidden></select>
+      <input id="sendInput" type="text" placeholder="스트리머 탭을 선택하면 채팅을 보낼 수 있어요" spellcheck="false" disabled>
+      <button id="sendBtn" type="submit" disabled>전송</button>
+    </div>
+  </form>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
