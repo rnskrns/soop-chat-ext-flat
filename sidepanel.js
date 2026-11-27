@@ -49,7 +49,7 @@ const el = {
   gear: $('gearBtn'), settings: $('settings'), topBtn: $('topBtn'),
   setSub: $('setSub'), setFan: $('setFan'), setVip: $('setVip'),
   markAvatar: $('markAvatar'), markBar: $('markBar'), markTag: $('markTag'),
-  themeSystem: $('themeSystem'), themeLight: $('themeLight'), themeDark: $('themeDark'),
+  tabColors: $('tabColors'), themeSystem: $('themeSystem'), themeLight: $('themeLight'), themeDark: $('themeDark'),
   send: $('sendForm'), sendInput: $('sendInput'), sendBtn: $('sendBtn'), sendMsg: $('sendMsg'), sendTarget: $('sendTarget')
 };
 
@@ -89,6 +89,41 @@ async function loadSettings() {
 function saveSettings() {
   return chrome.storage.local.set({ settings });
 }
+// 설정 > 탭 색상: 스트리머마다 색 선택 (바꾸면 바로 탭에 반영되고 저장된다)
+let tabColorsKey = '';
+function renderColorSettings() {
+  const list = [...entries.values()];
+  const key = list.map((e) => `${e.bid}|${e.nick || ''}`).join(',');
+  if (key === tabColorsKey) return;
+  tabColorsKey = key;
+  el.tabColors.replaceChildren();
+  if (!list.length) {
+    const none = document.createElement('span');
+    none.className = 'none';
+    none.textContent = '추가된 스트리머가 없습니다';
+    el.tabColors.append(none);
+    return;
+  }
+  for (const e of list) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = /^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#2563eb';
+    input.addEventListener('input', () => {
+      e.color = input.value;
+      renderTabs();
+    });
+    input.addEventListener('change', async () => {
+      e.color = input.value;
+      await persist();
+      renderTabs();
+      renderChat();
+    });
+    label.append(input, document.createTextNode(e.nick || e.bid));
+    el.tabColors.append(label);
+  }
+}
+
 function syncSettingsUi() {
   el.setSub.checked = settings.badgeSub !== false;
   el.setFan.checked = settings.badgeFan !== false;
@@ -125,6 +160,7 @@ for (const [input, val] of [[el.themeSystem, 'system'], [el.themeLight, 'light']
 
 el.gear.addEventListener('click', () => {
   const open = el.settings.hidden;
+  if (open) renderColorSettings();
   el.settings.hidden = !open;
   el.gear.setAttribute('aria-expanded', String(open));
 });
@@ -632,11 +668,12 @@ function renderTabs() {
     tab.title = `${e.nick || e.bid} (${e.bid}) · ${statusText(e)}`;
     el.tabs.append(tab);
   }
+  renderColorSettings();
 }
 
 function renderInfo() {}
 
-// showSource=true(전체 탭): 방송 프로필 사진 + 방송 색 닉네임
+// showSource=true(전체 탭): 방송 출처 표시 + 유저별 랜덤 닉네임 색
 // showSource=false(개별 탭): 유저별 랜덤 닉네임 색
 // 전체 탭에서 어느 방송의 채팅인지 보여주는 작은 프로필 사진
 function makeSrcAvatar(e) {
@@ -717,7 +754,7 @@ function msgNode(m, e, showSource) {
     const nick = document.createElement('span');
     nick.className = 'nick';
     nick.textContent = m.nick;
-    nick.style.color = showSource ? e.color : randomNickColor(m.userId || m.nick);
+    nick.style.color = randomNickColor(m.userId || m.nick);
     row.append(nick, document.createTextNode(m.message));
   } else {
     row.className = m.kind === 'local' ? 'msg local' : `msg sys ${m.kind}`;
@@ -781,7 +818,7 @@ function renderNotices() {
   el.notices.replaceChildren();
   el.notices.hidden = list.length === 0;
   for (const { e, withName } of list) {
-    const open = e.noticeOpen !== false;
+    const open = e.noticeOpen === true;
     const bar = document.createElement('div');
     bar.className = 'notice-bar' + (open ? ' open' : '');
     bar.setAttribute('role', 'button');
@@ -809,7 +846,7 @@ function renderNotices() {
     bar.append(icon, body, chev);
     // 다시 그리지 않고 클래스만 바꿔서 CSS transition 으로 스르륵 접히고 펼쳐지게 한다.
     const toggle = () => {
-      const next = e.noticeOpen === false;
+      const next = !e.noticeOpen;
       e.noticeOpen = next;
       bar.classList.toggle('open', next);
       bar.setAttribute('aria-expanded', String(next));
